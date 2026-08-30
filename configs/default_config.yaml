@@ -1,0 +1,70 @@
+# Configuration for Domain-Generalized WiFi LOS/NLOS Classification
+
+system:
+  seed: 42
+  device: "cpu"  # "cuda" if available, else "cpu"
+  num_workers: 0
+
+channel:
+  num_tx: 1
+  num_rx: 3
+  num_subcarriers: 256
+  carrier_freq_ghz: 5.0
+  bandwidth_mhz: 80.0
+  sampling_rate_hz: 100.0  # 100 Hz packet rate
+
+data:
+  window_size: 100  # Temporal window (T)
+  stride: 50
+  domains:
+    - name: "Domain_A"
+      description: "Cluttered University Laboratory"
+      num_paths: 18
+      rms_delay_ns: 25.0
+      k_factor_db: 8.0
+      nlos_k_factor_db: -10.0
+      samples_per_class: 1500
+    - name: "Domain_B"
+      description: "Narrow Multipath-Rich Hallway"
+      num_paths: 8
+      rms_delay_ns: 12.0
+      k_factor_db: 12.0
+      nlos_k_factor_db: -5.0
+      samples_per_class: 1500
+    - name: "Domain_C"
+      description: "Spacious Open-Plan Office"
+      num_paths: 14
+      rms_delay_ns: 35.0
+      k_factor_db: 6.0
+      nlos_k_factor_db: -12.0
+      samples_per_class: 1500
+    - name: "Domain_D"
+      description: "Industrial Workshop / Metal Hall"
+      num_paths: 24
+      rms_delay_ns: 50.0
+      k_factor_db: 4.0
+      nlos_k_factor_db: -15.0
+      samples_per_class: 1500
+
+preprocessing:
+  hampel_window: 5
+  hampel_n_sigmas: 3.0
+  phase_sanitization: true
+  subcarrier_normalization: true
+
+model:
+  conv_channels: [32, 64]
+  kernel_size: 3
+  lstm_hidden_dim: 128
+  lstm_layers: 2
+  lstm_dropout: 0.3
+  fc_dim: 64
+  dropout: 0.2
+
+training:
+  batch_size: 64
+  epochs: 35
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  coral_weight: 0.5
+  mmd_weight: 0.5

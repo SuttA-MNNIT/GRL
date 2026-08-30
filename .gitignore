@@ -1,0 +1,24 @@
+# Highlighted files in root directory to exclude
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main.tex
+ref.bib
+los_heatmap.png
+nlos_heatmap.png
+roc.pdf
+temp.pdf
+temp_2.pdf
+
+# Python bytecode and temporary caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+*.egg-info/
+.idea/
+.vscode/

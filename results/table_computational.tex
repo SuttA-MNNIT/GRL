@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Computational Complexity, Latency, and Memory Profiling}
+    \label{tab:computational_complexity}
+    \resizebox{\columnwidth}{!}{%
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        \textbf{Model} & \textbf{Parameters} & \textbf{Memory} & \textbf{FLOPs} & \textbf{Mean Latency} & \textbf{Throughput} \\
+        & & \textbf{(MB)} & \textbf{(MFLOPs)} & \textbf{(ms)} & \textbf{(FPS)} \\
+        \midrule
+        {1D-CNN} & 15,458 & 0.06 MB & 172.05 M & 9.02 ms & 110.8 \\
+        {CNN-LSTM} & 250,978 & 0.96 MB & 191.72 M & 16.04 ms & 62.4 \\
+        \textbf{Proposed DG (GRL)} & 261,380 & 1.00 MB & 191.74 M & 16.07 ms & 62.2 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
