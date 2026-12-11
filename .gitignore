@@ -1,24 +1,24 @@
-# Highlighted files in root directory to exclude
-main.aux
-main.bbl
-main.blg
-main.log
-main.out
-main.pdf
-main.tex
-ref.bib
-los_heatmap.png
-nlos_heatmap.png
-roc.pdf
-temp.pdf
-temp_2.pdf
-
-# Python bytecode and temporary caches
+# Python bytecode and virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+.venv/
+venv/
+env/
+
+# Packaging and testing caches
 .pytest_cache/
 .coverage
+htmlcov/
+dist/
+build/
 *.egg-info/
+
+# Jupyter and IDE files
+.ipynb_checkpoints/
 .idea/
 .vscode/
+
+# Temporary checkpoints and archives
+results/checkpoint_progress.json
+*.zip

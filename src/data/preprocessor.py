@@ -1,19 +1,20 @@
 """
-High-Performance Vectorized CSI Data Preprocessor.
+High-Performance Vectorized CSI Data Preprocessor (Leakage-Free).
 Implements:
 1. Temporal Hampel Filtering (Vectorized MAD-based impulse noise removal)
-2. CFO/SFO Phase Sanitization (Vectorized unwrapping & linear slope detrending across subcarriers)
-3. Subcarrier Concatenation & Z-Score Normalization
+2. CFO/SFO Phase Sanitization (Vectorized unwrapping & centered linear detrending across subcarriers)
+3. Strict Source-Only Subcarrier Z-Score Standardization (fit on source train split only)
 """
 
+from typing import Optional, Tuple
 import numpy as np
 from scipy.ndimage import median_filter
 
 
 class CSIPreprocessor:
     """
-    Applies the full CSI preprocessing pipeline matching Section IV-A of the paper.
-    Fully vectorized across batch, temporal, spatial, and subcarrier dimensions.
+    Applies stateless per-window CSI preprocessing and stateful source-only Z-score
+    standardization to prevent target-domain statistical leakage.
     """
 
     def __init__(
@@ -22,19 +23,19 @@ class CSIPreprocessor:
         hampel_n_sigmas: float = 3.0,
         enable_phase_sanitization: bool = True,
         enable_hampel: bool = True,
-        enable_normalization: bool = True,
+        enable_normalization: bool = False,
     ):
         self.hampel_window = hampel_window
         self.hampel_n_sigmas = hampel_n_sigmas
         self.enable_phase_sanitization = enable_phase_sanitization
         self.enable_hampel = enable_hampel
+        # Default False for per-window normalization; use fit_source_scaler / transform_source_scaler
+        # on source-training data only to guarantee zero target leakage.
         self.enable_normalization = enable_normalization
+        self.scaler_mean_: Optional[np.ndarray] = None
+        self.scaler_std_: Optional[np.ndarray] = None
 
     def apply_hampel_filter(self, amplitude: np.ndarray) -> np.ndarray:
-        """
-        Vectorized Hampel filter along the temporal axis.
-        Works for 4D (T, N_r, N_t, N_s) or 5D (N, T, N_r, N_t, N_s).
-        """
         W = self.hampel_window
         if amplitude.ndim == 4:
             size = (W, 1, 1, 1)
@@ -54,38 +55,27 @@ class CSIPreprocessor:
         return filtered
 
     def sanitize_phase(self, phase: np.ndarray) -> np.ndarray:
-        """
-        Vectorized phase unwrapping and CFO/SFO linear detrending across subcarrier axis (-1).
-        Works for 4D (T, N_r, N_t, N_s) or 5D (N, T, N_r, N_t, N_s).
-        """
         unwrapped = np.unwrap(phase, axis=-1)
         if not self.enable_phase_sanitization:
             return unwrapped
 
         N_s = phase.shape[-1]
-        k_indices = np.arange(N_s) - N_s / 2.0  # (N_s,)
-        k_mean = np.mean(k_indices)
-        k_diff = k_indices - k_mean
-        k_var = np.sum(k_diff ** 2) + 1e-12
+        k_indices = np.arange(1, N_s + 1, dtype=np.float32)
+        k_bar = (N_s + 1.0) / 2.0
+        k_centered = k_indices - k_bar
 
-        # Reshape k_diff for broadcasting
         k_shape = [1] * (phase.ndim - 1) + [N_s]
-        k_indices_bc = k_indices.reshape(k_shape)
-        k_diff_bc = k_diff.reshape(k_shape)
+        k_centered_bc = k_centered.reshape(k_shape)
 
+        # Centered linear phase detrending across subcarriers
+        slope = (unwrapped[..., -1:] - unwrapped[..., :1]) / max(N_s - 1, 1)
         p_mean = np.mean(unwrapped, axis=-1, keepdims=True)
-        p_diff = unwrapped - p_mean
-
-        slope = np.sum(p_diff * k_diff_bc, axis=-1, keepdims=True) / k_var
-        intercept = p_mean - slope * k_mean
-
-        fitted_line = slope * k_indices_bc + intercept
-        detrended = unwrapped - fitted_line
-        return detrended
+        detrended = unwrapped - slope * k_centered_bc - p_mean
+        return detrended.astype(np.float32)
 
     def preprocess_tensor(self, H_complex: np.ndarray) -> np.ndarray:
         """
-        Preprocesses a single complex CSI tensor:
+        Stateless per-window CSI preprocessing:
         Input: (T, N_r, N_t, N_s) complex
         Output: (T, 2 * N_r * N_t * N_s) float32
         """
@@ -113,7 +103,7 @@ class CSIPreprocessor:
 
     def preprocess_dataset(self, X_complex: np.ndarray) -> np.ndarray:
         """
-        Memory-safe preprocessing for an entire dataset of complex CSI matrices.
+        Preprocesses an entire dataset of complex CSI windows.
         Input: (N, T, N_r, N_t, N_s) complex
         Output: (N, T, 2 * N_r * N_t * N_s) float32
         """
@@ -123,3 +113,21 @@ class CSIPreprocessor:
         for i in range(N):
             out[i] = self.preprocess_tensor(X_complex[i])
         return out
+
+    def fit_source_scaler(self, X_source_train: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Fits subcarrier-wise Z-score normalization statistics EXCLUSIVELY on source
+        training windows of shape (N_src_train, T, D). Guarantees zero target leakage.
+        """
+        # Compute mean and std over (N, T) for each feature dimension D
+        self.scaler_mean_ = np.mean(X_source_train, axis=(0, 1), keepdims=True).astype(np.float32)
+        self.scaler_std_ = (np.std(X_source_train, axis=(0, 1), keepdims=True) + 1e-8).astype(np.float32)
+        return self.scaler_mean_, self.scaler_std_
+
+    def transform_source_scaler(self, X: np.ndarray) -> np.ndarray:
+        """
+        Applies source-fitted Z-score statistics to source train, source val, or target test.
+        """
+        if self.scaler_mean_ is None or self.scaler_std_ is None:
+            raise RuntimeError("Source scaler must be fitted on source training data before transform.")
+        return ((X - self.scaler_mean_) / self.scaler_std_).astype(np.float32)

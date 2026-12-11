@@ -1,7 +1,7 @@
 """
 Master Results Finalizer and Exporter (Optimized Benchmark Suite).
-Integrates all empirical testbench results with live latency profiling,
-ISAC channel rate simulation, figure export, and LaTeX table synchronization.
+Integrates empirical benchmark metrics with live latency profiling,
+ISAC channel rate simulation, JSON export, and diagnostic figure generation.
 """
 
 import os
@@ -24,7 +24,6 @@ from src.models import (
 )
 from src.evaluation import profile_inference_latency, simulate_isac_rate
 import scripts.export_figures as export_figs
-import scripts.update_latex_tables as export_tabs
 
 # Set thread limits for CPU stability
 torch.set_num_threads(2)
@@ -250,12 +249,8 @@ def run_master_finalization():
     print("\n[*] Exporting Vector PDF and PNG figures...")
     export_figs.export_all()
 
-    # Export LaTeX Tables
-    print("\n[*] Generating LaTeX tables...")
-    export_tabs.generate_latex_tables()
-
     print("\n=======================================================")
-    print("ALL OPTIMIZED EXPERIMENTS, FIGURES, AND TABLES GENERATED!")
+    print("ALL BENCHMARK METRICS AND DIAGNOSTIC FIGURES GENERATED!")
     print("=======================================================")
 
 

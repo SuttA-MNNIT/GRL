@@ -1,6 +1,6 @@
 """
-Publication Figure Generator.
-Produces IEEE-formatted vector PDF and high-resolution PNG figures from experiment results.
+Diagnostic Figure Exporter.
+Produces vector PDF and high-resolution PNG charts from experiment JSON results.
 """
 
 import os
@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from sklearn.manifold import TSNE
 import matplotlib as mpl
 
-# IEEE Publication Style Settings
+# Matplotlib Chart Style Settings
 mpl.rcParams["font.family"] = "sans-serif"
 mpl.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Helvetica"]
 mpl.rcParams["font.size"] = 10
@@ -73,8 +73,6 @@ def plot_roc_curves(data, output_dir="figures"):
     
     plt.savefig(os.path.join(output_dir, "roc_curves.pdf"), format="pdf")
     plt.savefig(os.path.join(output_dir, "roc_curves.png"), format="png")
-    # Also save to root workspace as roc.pdf for direct paper integration
-    plt.savefig("roc.pdf", format="pdf")
     plt.close()
     print("  [+] Generated ROC curves figure.")
 
@@ -127,7 +125,6 @@ def plot_temporal_tradeoff(data, output_dir="figures"):
 
     plt.savefig(os.path.join(output_dir, "temporal_tradeoff.pdf"), format="pdf")
     plt.savefig(os.path.join(output_dir, "temporal_tradeoff.png"), format="png")
-    plt.savefig("temp.pdf", format="pdf")
     plt.close()
     print("  [+] Generated temporal trade-off figure.")
 
@@ -152,7 +149,7 @@ def plot_tsne_manifold(data, output_dir="figures"):
     # Subplot 1: No DG
     ax1.scatter(z_nodg[y_true == 0, 0], z_nodg[y_true == 0, 1], c="#1f77b4", label="LOS State", alpha=0.7, s=25)
     ax1.scatter(z_nodg[y_true == 1, 0], z_nodg[y_true == 1, 1], c="#d62728", label="NLOS State", alpha=0.7, s=25)
-    ax1.set_title("(a) Before Domain Adaptation (ERM)")
+    ax1.set_title("(a) Without Domain Generalization (ERM)")
     ax1.set_xlabel("t-SNE Dimension 1")
     ax1.set_ylabel("t-SNE Dimension 2")
     ax1.grid(True, alpha=0.3)
@@ -161,7 +158,7 @@ def plot_tsne_manifold(data, output_dir="figures"):
     # Subplot 2: Proposed GRL
     ax2.scatter(z_dg[y_true == 0, 0], z_dg[y_true == 0, 1], c="#1f77b4", label="LOS State", alpha=0.7, s=25)
     ax2.scatter(z_dg[y_true == 1, 0], z_dg[y_true == 1, 1], c="#d62728", label="NLOS State", alpha=0.7, s=25)
-    ax2.set_title("(b) After Domain-Adversarial Training (Proposed GRL)")
+    ax2.set_title("(b) Source-Only Domain-Adversarial DG (Proposed GRL)")
     ax2.set_xlabel("t-SNE Dimension 1")
     ax2.set_ylabel("t-SNE Dimension 2")
     ax2.grid(True, alpha=0.3)

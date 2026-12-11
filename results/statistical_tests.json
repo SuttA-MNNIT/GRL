@@ -1,0 +1,163 @@
+{
+  "proposed_variability": {
+    "per_domain_seed_stats": {
+      "Domain_A": {
+        "mean": 99.99333333333334,
+        "seed_sd": 0.014907119849997751
+      },
+      "Domain_B": {
+        "mean": 95.38666666666666,
+        "seed_sd": 2.7502121130317665
+      },
+      "Domain_C": {
+        "mean": 99.97333333333333,
+        "seed_sd": 0.043461349368015184
+      },
+      "Domain_D": {
+        "mean": 75.68,
+        "seed_sd": 6.358397771626288
+      }
+    },
+    "overall_mean_accuracy": 92.75833333333334,
+    "between_domain_sd": 11.589924583527356,
+    "mean_within_domain_seed_sd": 2.291744588469017
+  },
+  "pairwise_comparisons": {
+    "SVM": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": 6.925000000000001,
+      "sd_diff_pp": 9.146574950949303,
+      "t_stat_fold": 1.5142280114987239,
+      "p_val_fold": 0.22719628270760586,
+      "ci95_fold": [
+        -7.629241829327098,
+        21.4792418293271
+      ],
+      "cohens_d_fold": 0.7571140057492792,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": 3.54891579104331,
+      "p_val_seed_fold": 0.002143512665906075
+    },
+    "RF": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": 11.34666666666667,
+      "sd_diff_pp": 13.183719477418325,
+      "t_stat_fold": 1.7213149424336216,
+      "p_val_fold": 0.18367539136203748,
+      "ci95_fold": [
+        -9.63157300374039,
+        32.32490633707373
+      ],
+      "cohens_d_fold": 0.8606574712167454,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": 4.185317015159726,
+      "p_val_seed_fold": 0.0005018495517615132
+    },
+    "1D-CNN (No DG)": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": -0.37166666666666615,
+      "sd_diff_pp": 0.9594655147914688,
+      "t_stat_fold": -0.7747368945249575,
+      "p_val_fold": 0.49495376681388853,
+      "ci95_fold": [
+        -1.8983904079645526,
+        1.1550570746312203
+      ],
+      "cohens_d_fold": -0.3873684472620751,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": -0.2973690754183953,
+      "p_val_seed_fold": 0.7694115956833772
+    },
+    "CNN-LSTM (No DG)": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": 0.33166666666667055,
+      "sd_diff_pp": 0.4840378007889342,
+      "t_stat_fold": 1.3704163853570377,
+      "p_val_fold": 0.2640972047689672,
+      "ci95_fold": [
+        -0.4385454887026613,
+        1.1018788220360025
+      ],
+      "cohens_d_fold": 0.6852081926771033,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": 0.2867583224900498,
+      "p_val_seed_fold": 0.7774010734542169
+    },
+    "CNN-LSTM (Data Aug)": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": -1.4483333333333377,
+      "sd_diff_pp": 8.769844586654534,
+      "t_stat_fold": -0.33029851761280504,
+      "p_val_fold": 0.7628961250308535,
+      "ci95_fold": [
+        -15.403113084691295,
+        12.50644641802462
+      ],
+      "cohens_d_fold": -0.16514925880638368,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": -0.7131517563794038,
+      "p_val_seed_fold": 0.48441970338819407
+    },
+    "CNN-LSTM (Style Rand / WiSR)": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": -3.7733333333333334,
+      "sd_diff_pp": 12.51703076848735,
+      "t_stat_fold": -0.6029118891091981,
+      "p_val_fold": 0.5890965544775562,
+      "ci95_fold": [
+        -23.690722494484337,
+        16.14405582781767
+      ],
+      "cohens_d_fold": -0.301455944554575,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": -1.4383818209425008,
+      "p_val_seed_fold": 0.16659482292592168
+    },
+    "CNN-LSTM (Deep CORAL)": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": -0.3816666666666606,
+      "sd_diff_pp": 0.8272824767250155,
+      "t_stat_fold": -0.9226997486458901,
+      "p_val_fold": 0.4242159402190035,
+      "ci95_fold": [
+        -1.6980576974066306,
+        0.9347243640733094
+      ],
+      "cohens_d_fold": -0.46134987432238733,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": -0.43001780628201663,
+      "p_val_seed_fold": 0.6720204254345872
+    },
+    "CNN-LSTM (MMD)": {
+      "fold_level_n": 4,
+      "fold_level_df": 3,
+      "mean_diff_pp": -2.5066666666666713,
+      "sd_diff_pp": 3.7918782602742884,
+      "t_stat_fold": -1.3221240211890926,
+      "p_val_fold": 0.2778941635518884,
+      "ci95_fold": [
+        -8.540391146415484,
+        3.527057813082142
+      ],
+      "cohens_d_fold": -0.6610620105943719,
+      "seed_fold_N": 20,
+      "seed_fold_df": 19,
+      "t_stat_seed_fold": -2.019524686511643,
+      "p_val_seed_fold": 0.05776485108370041
+    }
+  }
+}

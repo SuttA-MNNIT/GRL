@@ -1,6 +1,6 @@
 """
 Gradient Reversal Layer (GRL) and Dynamic Adaptation Factor Scheduler.
-Matches Algorithm 1 and Ganin & Lempitsky (2015).
+Implements autograd gradient sign inversion and progressive schedule factor.
 """
 
 import numpy as np

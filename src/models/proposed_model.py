@@ -1,6 +1,5 @@
 """
-Proposed Domain-Generalized CNN-LSTM Architecture with Gradient Reversal Layer (DANN).
-Matches Table III and Section IV of the manuscript.
+Domain-Generalized Spatio-Temporal CNN-LSTM Architecture with Gradient Reversal Layer.
 """
 
 from typing import Tuple, Optional
